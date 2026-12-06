@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121b2c">
+  <title>Interval · Pomodoro Timer</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  color: #172238;
+  background: #f4f6fa;
+  --ink: #172238;
+  --muted: #59667b;
+  --subtle: #e4e9f1;
+  --blue: #3158df;
+  --navy: #121b2c;
+  --round: 17px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea, select { font: inherit; }
+button, select { cursor: pointer; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, h1:focus-visible { outline: 3px solid #6185fa; outline-offset: 3px; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: clamp(2rem, 4vw, 2.65rem); letter-spacing: -.06em; line-height: 1.12; }
+h2 { font-size: 1.25rem; letter-spacing: -.035em; }
+h3 { font-size: 1rem; letter-spacing: -.015em; }
+p { line-height: 1.5; }
+svg { width: 20px; height: 20px; flex-shrink: 0; vertical-align: middle; }
+.shell { display: grid; grid-template-columns: 230px minmax(0,1fr); min-height: 100vh; }
+.sidebar { background: var(--navy); color: #fff; display: flex; flex-direction: column; min-height: 100vh; position: sticky; top: 0; height: 100vh; padding: 30px 17px 18px; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 750; font-size: 1.43rem; letter-spacing: -.055em; margin: 0 10px; }
+.brand-mark { width: 35px; height: 35px; display: inline-grid; place-items: center; border-radius: 10px; background: #738bff; color: #09142d; }
+.brand-mark svg { width: 22px; height: 22px; }
+.nav-caption { color: #a3afc6; margin: 52px 12px 10px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 650; }
+.nav { display: grid; gap: 5px; }
+.nav button, .side-link { display: flex; align-items: center; gap: 11px; border: 0; text-align: left; background: transparent; color: #c1cbe0; padding: 11px 12px; border-radius: 9px; font-size: .91rem; font-weight: 550; }
+.nav button:hover, .side-link:hover { background: #1e2a40; color: #fff; }
+.nav button[aria-current="page"] { background: #25375c; color: #fff; }
+.nav button[aria-current="page"] svg { color: #9cafed; }
+.nav button svg,.side-link svg { width: 18px; height: 18px; }
+.side-bottom { margin-top: auto; display: grid; gap: 5px; }
+.account-link { border-top: 1px solid #2a364e; border-radius: 0; margin-top: 8px; padding-top: 14px; }
+.account-link > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; background: #e3e9fc; color: #2e4392; font-weight: 750; font-size: .78rem; }
+.main { min-width: 0; }
+.topbar { display: flex; min-height: 69px; align-items: center; justify-content: space-between; padding: 0 40px; background: #fff; border-bottom: 1px solid var(--subtle); color: var(--muted); font-weight: 600; font-size: .88rem; }
+.topbar .avatar { border: 0; }
+.content { max-width: 1320px; margin: auto; padding: 31px 40px 40px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; }
+.eyebrow { color: #536482; font-size: .73rem; text-transform: uppercase; letter-spacing: .13em; font-weight: 750; }
+.page-head h1 { margin-top: 6px; }
+.page-head p { margin-top: 7px; color: var(--muted); }
+.card { border: 1px solid var(--subtle); background: #fff; border-radius: var(--round); box-shadow: 0 2px 5px #131b2b05; min-width: 0; }
+.btn { min-height: 41px; border: 1px solid var(--subtle); border-radius: 9px; padding: 9px 13px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: #fff; font-weight: 680; font-size: .88rem; text-decoration: none; white-space: nowrap; }
+.btn svg { width: 17px; height: 17px; }
+.btn:hover { background: #f0f3fa; }
+.btn.primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+.btn.primary:hover { background: #2346be; }
+.btn.danger { background: #b72c45; border-color: #b72c45; color: #fff; }
+.btn.danger:hover { background: #9b2339; }
+.btn:disabled { opacity: .43; cursor: default; }
+.icon-btn { width: 33px; height: 33px; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #54617a; }
+.icon-btn:hover { background: #e8edf9; color: #203474; }
+.icon-btn svg { width: 16px; height: 16px; }
+.link { color: #2449c5; background: transparent; border: 0; cursor: pointer; font-weight: 700; padding: 2px 0; text-decoration-thickness: 1px; }
+.link:hover { text-decoration: underline; }
+.focus-grid { display: grid; grid-template-columns: minmax(0,1.52fr) minmax(0,1fr); gap: 19px; align-items: start; }
+.timer { --accent: #8fa5ff; --ring: #414d70; background: radial-gradient(ellipse at 52% 59%, #253358 0%, #1b2741 55%, #172139 100%); color: #fff; min-height: 550px; padding: 25px 24px 22px; position: relative; display: flex; flex-direction: column; align-items: center; border-color: #1e2b49; overflow: hidden; }
+.timer.short { --accent: #75dfbe; --ring:#346264; background: radial-gradient(ellipse at center, #1b4649, #142b36); }
+.timer.long { --accent: #d6adff; --ring:#574875; background: radial-gradient(ellipse at center, #3b325a, #211e39); }
+.timer > * { position: relative; }
+.timer-label { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 18px; color: #c3cde3; }
+.timer-label strong { display: flex; align-items: center; gap: 7px; font-size: .87rem; color: #f4f6fe; }
+.timer-label strong svg { color: var(--accent); width: 17px; height: 17px; }
+.timer-label span { font-size: .77rem; }
+.mode-tabs { display: flex; padding: 4px; border: 1px solid #778bb448; border-radius: 11px; background: #101b305c; }
+.mode-tabs button { background: transparent; color: #d4ddf0; border: 0; border-radius: 7px; padding: 8px 13px; font-weight: 650; font-size: .81rem; white-space: nowrap; }
+.mode-tabs button[aria-pressed="true"] { background: #ffffff25; color: #fff; box-shadow: 0 1px 4px #0003; }
+.mode-tabs button:hover { color: #fff; }
+.clock { width: 268px; height: 268px; position: relative; display: grid; place-items: center; margin: 13px 0 11px; }
+.clock svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+.track { stroke: var(--ring); }
+.progress { stroke: var(--accent); filter: drop-shadow(0 0 5px #9eabff42); transition: stroke-dashoffset .25s; }
+.clock-center { position: relative; display: grid; justify-items: center; }
+.time { font-size: clamp(3rem,5vw,4.45rem); font-weight: 680; letter-spacing: -.075em; font-variant-numeric: tabular-nums; line-height: 1.05; padding-right: .07em; }
+.clock-mode { margin-top: 8px; font-size: .72rem; font-weight: 750; color: #d2dcf4; letter-spacing: .18em; text-transform: uppercase; }
+.timer-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; width: 100%; }
+.timer-buttons .btn { background: #ffffff0e; border-color: #ffffff35; color: #eef3ff; min-width: 68px; }
+.timer-buttons .btn:hover:not(:disabled) { background: #ffffff22; }
+.timer-buttons .primary { background: var(--accent); border-color: var(--accent); color: #10192c; min-width: 126px; }
+.timer-buttons .primary:hover:not(:disabled) { background: #c3ceff; }
+.timer-foot { width: 100%; margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: center; gap: 12px; color: #d1daf0; font-size: .79rem; }
+.cycle-dots { display: flex; gap: 5px; }
+.cycle-dots span { width: 8px; height: 8px; border-radius: 50%; background: #4d5a76; }
+.cycle-dots .done { background: var(--accent); }
+.cycle-dots .current { outline: 1px solid var(--accent); outline-offset: 1px; }
+.focus-side { display: grid; gap: 16px; }
+.panel { padding: 17px; }
+.panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.panel-title .number { font-size: .79rem; color: var(--muted); }
+.current-task { padding: 13px 16px; display: flex; gap: 11px; align-items: center; }
+.current-task > div:nth-child(2) { min-width: 0; flex: 1; }
+.current-task h3 { overflow-wrap: anywhere; margin-top: 3px; }
+.current-task .eyebrow { font-size: .67rem; }
+.icon-tile { height: 39px; width: 39px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; background: #e9edff; color: #3b56ce; }
+.icon-tile svg { width: 18px; height: 18px; }
+.queue { display: grid; gap: 7px; }
+.queue-row { width: 100%; background: #fff; color: var(--ink); border: 1px solid var(--subtle); padding: 10px 9px; border-radius: 9px; display: flex; align-items: center; text-align: left; gap: 10px; min-height: 56px; }
+.queue-row:hover { background: #f5f7fd; }
+.queue-row[aria-pressed="true"] { background: #edf1ff; border-color: #c9d5ff; }
+.queue-row strong { display: block; font-size: .84rem; overflow-wrap: anywhere; }
+.queue-row small { color: var(--muted); font-size: .75rem; }
+.queue-row > div { flex: 1; min-width: 0; }
+.queue-row > svg { color: #4963cd; width: 16px; height: 16px; }
+.queue-foot { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 13px; }
+.queue-foot .link { font-size: .83rem; }
+.badge { border-radius: 6px; padding: 4px 7px; font-size: .72rem; font-weight: 680; white-space: nowrap; display: inline-block; line-height: 1.1; }
+.badge.high { background: #ffeded; color: #9d3448; }
+.badge.medium { background: #fff1d8; color: #77530f; }
+.badge.low { background: #e4f5ee; color: #21634e; }
+.badge.none { background: #edf0f5; color: #53617a; }
+.summary { padding: 15px 17px 16px; }
+.summary h2 { margin-bottom: 13px; }
+.mini-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.mini-metrics div + div { border-left: 1px solid var(--subtle); padding-left: 10px; }
+.mini-metrics strong { display: block; font-size: 1.35rem; letter-spacing: -.035em; }
+.mini-metrics span { display: block; color: var(--muted); font-size: .72rem; margin-top: 3px; }
+.table-card { padding: 19px; }
+.table-card + .table-card { margin-top: 17px; }
+.table-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 11px; margin-bottom: 15px; }
+.table-top label { display: flex; align-items: center; gap: 9px; font-size: .86rem; color: var(--muted); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { font-size: .76rem; color: #52607a; letter-spacing: .02em; background: #f3f5fa; font-weight: 700; }
+th,td { padding: 11px 10px; }
+td { border-bottom: 1px solid #ecf0f6; font-size: .87rem; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { min-width: 145px; overflow-wrap: anywhere; }
+td small { color: var(--muted); display: block; max-width: 420px; margin-top: 4px; white-space: pre-wrap; }
+.cell-actions { display: flex; gap: 1px; align-items: center; justify-content: flex-end; }
+.cell-actions .link { white-space: nowrap; font-size: .78rem; padding: 6px; }
+.chosen { color: #3152c8; }
+.empty { color: var(--muted); border: 1px dashed #c9d1e0; border-radius: 10px; padding: 17px; font-size: .9rem; }
+.metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin-bottom: 17px; }
+.metric { padding: 17px; }
+.metric .icon-tile { margin-bottom: 12px; }
+.metric strong { display: block; font-size: 2rem; letter-spacing: -.05em; }
+.metric span { color: var(--muted); font-size: .86rem; }
+.dashboard-chart { padding: 18px; margin-bottom: 17px; }
+.chart { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; margin-top: 13px; padding-top: 8px; background: repeating-linear-gradient(to top, transparent 0 42px, #e9edf5 42px 43px); border-bottom: 1px solid var(--subtle); }
+.bar-group { display: grid; grid-template-rows: 142px auto; text-align: center; color: var(--muted); font-size: .77rem; }
+.bar-value { align-self: end; display: grid; justify-items: center; gap: 4px; color: #415179; font-weight: 700; }
+.bar-value i { width: min(65%,50px); min-width: 12px; background: #8da3fb; border-radius: 7px 7px 0 0; display: block; }
+.bar-group:last-child i { background: var(--blue); }
+.bar-label { padding: 9px 0; background: #fff; }
+.settings-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px; align-items: start; }
+.settings-card { padding: 20px; }
+.settings-card > p { margin: 8px 0 14px; color: var(--muted); font-size: .91rem; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--subtle); padding: 15px 0; }
+.setting-row:last-child { padding-bottom: 0; }
+.setting-row small { display: block; color: var(--muted); margin-top: 4px; }
+.setting-row input { width: 19px; height: 19px; accent-color: var(--blue); }
+.profile-avatar { width: 54px; height: 54px; margin-bottom: 15px; font-size: 1rem; }
+form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; font-size: .88rem; font-weight: 650; }
+input:not([type="checkbox"]),textarea,select { width: 100%; color: var(--ink); background: #fff; border: 1px solid #cbd4e3; border-radius: 8px; padding: 10px; min-height: 42px; }
+input[readonly] { background: #f4f6fa; }
+textarea { min-height: 87px; resize: vertical; }
+.field small { font-weight: 450; color: var(--muted); }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.form-error { color: #952941; font-size: .86rem; }
+.form-error:empty { display: none; }
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(350px, .92fr) minmax(380px,1fr); background: #fff; }
+.auth-art { background: radial-gradient(ellipse at 57% 45%,#293f70,#17233e 64%,#121b2c); color: #fff; padding: 38px clamp(27px,5vw,72px); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.auth-art .brand { margin: 0; }
+.auth-rings { position: absolute; top: 46%; left: 52%; transform: translate(-50%,-50%); width: min(30vw,400px); aspect-ratio: 1; border: 1px solid #8ba4ef46; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 24px #819cff12, 0 0 0 52px #819cff0a, 0 0 0 83px #819cff08; }
+.auth-rings::before { content: ""; width: 73%; height: 73%; border: 2px solid #8da7ff; border-left-color: #a0b2e43d; border-radius: 50%; position: absolute; transform: rotate(-25deg); }
+.auth-rings strong { font-size: clamp(2rem,5vw,4.3rem); letter-spacing: -.075em; font-variant-numeric: tabular-nums; }
+.auth-rings span { display: block; text-align: center; letter-spacing: .18em; font-weight: 700; color: #c3d2fb; font-size: .73rem; }
+.auth-copy { position: relative; margin-top: auto; padding-top: 480px; }
+.auth-copy h2 { font-size: clamp(1.6rem,4vw,2.75rem); letter-spacing: -.06em; }
+.auth-copy p { color: #ccd6eb; margin-top: 8px; }
+.auth-main { display: grid; place-items: center; padding: 38px 25px; }
+.auth-content { width: min(100%,390px); }
+.auth-content > h1 { margin: 8px 0; }
+.auth-content > p { color: var(--muted); margin-bottom: 24px; }
+.auth-content form + p { margin: 15px 0; font-size: .9rem; }
+.auth-content form .btn { min-height: 46px; }
+.demo-box { padding: 14px; display: grid; gap: 9px; background: #f0f3fa; border-radius: 11px; margin-top: 22px; font-size: .86rem; color: #465673; }
+.demo-box .btn { width: fit-content; }
+.auth-switch { margin-top: 13px; color: var(--muted); font-size: .88rem; }
+dialog { width: min(calc(100% - 32px),480px); max-height: 92vh; border: 1px solid var(--subtle); border-radius: 17px; padding: 22px; color: var(--ink); box-shadow: 0 20px 65px #0c15294d; }
+dialog::backdrop { background: #0b13297d; }
+.dialog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+#messages { position: fixed; bottom: 17px; right: 17px; max-width: min(380px,calc(100% - 34px)); display: grid; gap: 8px; z-index: 5; }
+.toast { color: #fff; background: #17253e; box-shadow: 0 5px 26px #0e173841; border: 1px solid #4a5b7b; padding: 11px 11px 11px 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-size: .86rem; }
+.toast button { color: #fff; background: transparent; border: 0; margin-left: auto; font-size: 1.25rem; }
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 190px minmax(0,1fr); }
+  .content { padding-inline: 25px; }
+  .topbar { padding-inline: 25px; }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 69px minmax(0,1fr); }
+  .sidebar { padding: 18px 8px; align-items: stretch; }
+  .sidebar .brand { margin: 0 auto 30px; }
+  .sidebar .brand > span:last-child,.nav-caption,.nav button span,.side-link > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .nav button,.side-link { justify-content: center; }
+  .topbar { min-height: 55px; }
+}
+@media (max-width: 700px) {
+  .focus-grid,.settings-grid { grid-template-columns: 1fr; }
+  .timer { min-height: 490px; }
+  .auth { grid-template-columns: 1fr; }
+  .auth-art { padding: 17px 22px; }
+  .auth-rings,.auth-copy { display: none; }
+}
+@media (max-width: 470px) {
+  .shell { grid-template-columns: 49px minmax(0,1fr); }
+  .sidebar { padding-inline: 4px; }
+  .sidebar .brand-mark { width: 32px; height: 32px; }
+  .content,.topbar { padding-inline: 11px; }
+  .content { padding-top: 19px; }
+  .timer { min-height: 426px; padding: 15px 8px; }
+  .clock { width: 213px; height: 213px; }
+  .mode-tabs button { padding: 7px; }
+  .timer-buttons { gap: 5px; }
+  .timer-buttons .primary { min-width: auto; }
+  .timer-buttons .btn { min-width: auto; padding-inline: 7px; }
+  .metric { padding: 8px; }
+  .metric strong { font-size: 1.2rem; }
+  .metrics { gap: 5px; }
+  .field-grid { grid-template-columns: 1fr; }
+}
+
+.mode-tabs button small { display: block; margin-top: 3px; font-size: .68rem; font-weight: 500; color: #ccd8f5; }
+.settings-icon { margin-bottom: 12px; }
+.duration-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.duration-fields input { font-variant-numeric: tabular-nums; }
+.settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.settings-hint { border-top: 1px solid var(--subtle); padding-top: 12px; color: var(--muted); font-size: .86rem; }
+.load-error { max-width: 550px; margin: 11vh auto; }
+.toast .retry-save { background: #fff; color: #17253e; border-radius: 6px; font-size: .85rem; padding: 6px 10px; }
+
+.focus-music { padding: 15px 17px; }
+.focus-music-header { display: flex; align-items: flex-start; gap: 11px; }
+.focus-music .icon-tile { background: #e3f5e9; color: #126b43; }
+.focus-music p { margin-top: 3px; color: var(--muted); font-size: .86rem; }
+.focus-music-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; }
+.open-spotify { color: #125338; border-color: #bcdec9; background: #effaf3; }
+.open-spotify:hover { background: #dff2e7; }
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Enable JavaScript to open Interval.</noscript>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="messages" role="status" aria-live="polite"></div>
+  <script>
+'use strict';
+
+const IntervalCore = (() => {
+  const modes = Object.freeze({
+    focus: Object.freeze({ label: 'Focus', minutes: 25 }),
+    short: Object.freeze({ label: 'Short break', minutes: 5 }),
+    long: Object.freeze({ label: 'Long break', minutes: 15 }),
+  });
+
+  function readDurations(values) {
+    const durations = {};
+    for (const id of Object.keys(modes)) {
+      const minutes = Number(values[id]);
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) return null;
+      durations[id] = minutes;
+    }
+    return durations;
+  }
+
+  function makeTimer(mode = 'focus', cycle = 0, durations, cycleComplete = false) {
+    const duration = (durations?.[mode] ?? modes[mode].minutes) * 60;
+    return { mode, cycle, duration, cycleComplete, status: 'ready', remaining: duration, endsAt: 0, task: null };
+  }
+
+  function secondsLeft(timer, now) {
+    return timer.status === 'running' ? Math.max(0, Math.ceil((timer.endsAt - now) / 1000)) : timer.remaining;
+  }
+
+  function finishTimer(timer, now, durations) {
+    if (timer.status !== 'running' || timer.endsAt > now) return null;
+    const focus = timer.mode === 'focus';
+    const cycle = focus ? (timer.cycle + 1) % 4 : timer.cycle;
+    const nextMode = focus ? (cycle === 0 ? 'long' : 'short') : 'focus';
+    const session = focus ? {
+      at: timer.endsAt,
+      minutes: (timer.duration ?? modes.focus.minutes * 60) / 60,
+      task: timer.task,
+    } : null;
+    return { timer: makeTimer(nextMode, cycle, durations, focus && cycle === 0), session };
+  }
+
+  function validTaskTitle(value) {
+    return typeof value === 'string' && value.trim().length >= 1 && value.trim().length <= 100;
+  }
+
+  function spotifyPlaylistUrl(value) {
+    if (typeof value !== 'string') return null;
+    try {
+      const url = new URL(value.trim());
+      if (url.origin !== 'https://open.spotify.com' || url.username || url.password) return null;
+      const playlist = url.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?playlist\/([A-Za-z0-9]{22})\/?$/i);
+      return playlist ? `https://open.spotify.com/playlist/${playlist[1]}` : null;
+    } catch {
+      return null;
+    }
+  }
+
+  return { modes, readDurations, makeTimer, secondsLeft, finishTimer, validTaskTitle, spotifyPlaylistUrl };
+})();
+
+if (typeof module === 'object' && module.exports) module.exports = IntervalCore;
+
+  </script>
+  <script>
+'use strict';
+
+const IntervalStorage = (() => {
+  const key = 'interval-prototype-v1';
+
+  function read(storage) {
+    const raw = storage.getItem(key);
+    if (raw === null) return { active: '', accounts: {}, demo: null };
+    const state = JSON.parse(raw);
+    if (!state || typeof state.active !== 'string' || !state.accounts ||
+        typeof state.accounts !== 'object' || Array.isArray(state.accounts)) {
+      throw new Error('Invalid workspace data');
+    }
+    return state;
+  }
+
+  function write(storage, state) {
+    storage.setItem(key, JSON.stringify(state));
+  }
+
+  return { read, write };
+})();
+
+if (typeof module === 'object' && module.exports) module.exports = IntervalStorage;
+
+  </script>
+  <script>
+'use strict';
+
+const icons = {
+  music: '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="4" y="12" width="4" height="7" rx="2"/><rect x="16" y="12" width="4" height="7" rx="2"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6m3 4 1-1"/>',
+  list: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1 1 2-2m2 1h3m-8 6h8"/>',
+  chart: '<path d="M4 4v16h16M8 15v-3m4 3V7m4 8V9m4 6v-5"/>',
+  settings: '<path d="M4 7h16m-16 5h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/>',
+  logout: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m4-12 4 4-4 4m-5-4h9"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+  play: '<path d="m8 5 11 7-11 7z" fill="currentColor" stroke-linejoin="round"/>',
+  pause: '<path d="M9 5v14m6-14v14" stroke-width="3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  reset: '<path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  edit: '<path d="m4 16-1 5 5-1L20 8l-4-4ZM14 6l4 4"/>',
+  trash: '<path d="M4 7h16m-10-3h4m4 3-1 13H7L6 7m4 4v5m4-5v5"/>',
+  calendar: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16"/>',
+  bell: '<path d="M18 9a6 6 0 0 0-12 0c0 5-2 5-2 7h16c0-2-2-2-2-7m-8 10a2 2 0 0 0 4 0"/>',
+};
+const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+const escape = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const app = document.querySelector('#app');
+const dialog = document.querySelector('#dialog');
+const notices = document.querySelector('#messages');
+const demo = 'demo@interval.example';
+const { modes, readDurations, makeTimer, finishTimer, validTaskTitle, spotifyPlaylistUrl } = IntervalCore;
+const titles = {focus:'Focus timer',tasks:'Tasks',stats:'Dashboard',settings:'Settings',profile:'Profile'};
+const priorities = { High:0, Medium:1, Low:2, '':3 };
+const dateFormat = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'});
+const dayFormat = new Intl.DateTimeFormat(undefined,{weekday:'short'});
+const fullDate = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'});
+const clockFormat = new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+let model;
+let saveNotice;
+const defaultDurations = Object.fromEntries(Object.entries(modes).map(([id, mode]) => [id, mode.minutes]));
+let route = '';
+let sortBy = 'due';
+let pendingReset = '';
+let audio = null;
+
+function dateKey(date = new Date()) {
+  return [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+}
+function offsetDate(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+function sampleTask(id, title, description, priority, offset, done = false) {
+  return {id, title, description, priority, due:dateKey(offsetDate(offset)), completedAt:done ? Date.now() - 35 * 60000 : null};
+}
+function durationFor(a, mode) {
+  return a.settings.durations?.[mode] ?? modes[mode].minutes;
+}
+function newTimer(mode = 'focus', cycle = 0, a, cycleComplete = false) {
+  return makeTimer(mode, cycle, a?.settings.durations, cycleComplete);
+}
+function account(name, email) {
+  return {name, email, tasks:[], selected:null, sessions:[], settings:{sound:true, reminders:true}, reminded:{}, timer:newTimer()};
+}
+function sampleAccount() {
+  const sample = account('Alex Morgan', demo);
+  sample.tasks = [
+    sampleTask('research','Outline research paper','Draft the thesis and section headings.','High',0),
+    sampleTask('review','Review lecture notes','Summarize the key terms from class.','Medium',1),
+    sampleTask('slides','Draft presentation slides','Sketch the opening and main sections.','Medium',3),
+    sampleTask('inbox','Organize project files','Group notes, drafts, and references.','Low',5),
+    sampleTask('reading','Read chapter 4','Highlight key points for discussion.','Low',-1,true),
+  ];
+  sample.selected = 'research';
+  const counts = [2,1,3,0,2,1,2];
+  for (const [index,count] of counts.entries()) {
+    const d = offsetDate(index-6);
+    for (let n=0;n<count;n++) {
+      d.setHours(9, n*30, 0, 0);
+      sample.sessions.push({at:d.getTime(), minutes:25, task:'Read chapter 4'});
+    }
+  }
+  sample.timer.cycle = 2;
+  return sample;
+}
+function getAccount() {
+  if (!model?.active) return null;
+  return model.active === demo ? model.demo : model.accounts[model.active] ?? null;
+}
+function persistWorkspace() {
+  IntervalStorage.write(localStorage, model);
+  saveNotice?.remove();
+  saveNotice = null;
+}
+function save() {
+  try {
+    persistWorkspace();
+    return true;
+  } catch {
+    if (!saveNotice) {
+      saveNotice = document.createElement('div');
+      saveNotice.className = 'toast';
+      saveNotice.innerHTML = '<span>Changes are still in this tab. Check browser storage and retry.</span><button type="button" class="retry-save">Retry</button>';
+      saveNotice.querySelector('button').addEventListener('click', () => {
+        if (save()) toast('Changes saved.');
+      });
+      notices.append(saveNotice);
+    }
+    return false;
+  }
+}
+function loadWorkspace() {
+  try {
+    model = IntervalStorage.read(localStorage);
+  } catch {
+    app.innerHTML = `<main class="content"><section class="card settings-card load-error">
+      <h1>Workspace unavailable</h1><p>Interval could not load your browser data. Check that browser storage is available, then retry.</p>
+      <button type="button" class="btn primary" id="retry-load">Retry loading</button></section></main>`;
+    app.querySelector('#retry-load').addEventListener('click', loadWorkspace);
+    return;
+  }
+  showRoute(false);
+  tick();
+  reminders(getAccount());
+}
+function initials(name) {
+  return escape(name.trim().split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase());
+}
+function dueText(due) {
+  if (!due) return 'No due date';
+  if (due === dateKey()) return 'Today';
+  if (due === dateKey(offsetDate(1))) return 'Tomorrow';
+  return dateFormat.format(new Date(due + 'T12:00:00'));
+}
+function metrics(a) {
+  const today = dateKey();
+  const sessions = a.sessions.filter(s => dateKey(new Date(s.at)) === today);
+  return [sessions.length, sessions.reduce((n,s) => n + s.minutes,0), a.tasks.filter(t => t.completedAt && dateKey(new Date(t.completedAt)) === today).length];
+}
+function formatMinutes(n) {
+  const hours = Math.floor(n/60);
+  const minutes = n%60;
+  if (!hours) return `${minutes}m`;
+  return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
+}
+function orderedTasks(a) {
+  const due = (x,y) => (x.due || '9999').localeCompare(y.due || '9999');
+  const rank = (x,y) => priorities[x.priority] - priorities[y.priority];
+  return a.tasks.filter(t => !t.completedAt).sort(sortBy === 'due' ? (x,y) => due(x,y) || rank(x,y) : (x,y) => rank(x,y) || due(x,y));
+}
+function selectedTask(a) {
+  return a.tasks.find(t => t.id === a.selected && !t.completedAt);
+}
+function toast(message, persistent = false) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span>${escape(message)}</span><button type="button" aria-label="Dismiss notification">×</button>`;
+  el.querySelector('button').addEventListener('click', () => el.remove());
+  notices.append(el);
+  if (!persistent) setTimeout(() => el.remove(), 6000);
+}
+function reminders(a) {
+  if (!a?.settings.reminders) return;
+  const today = dateKey();
+  const tomorrow = dateKey(offsetDate(1));
+  const due = a.tasks.filter(t => !t.completedAt && [today,tomorrow].includes(t.due) && a.reminded[t.id] !== today);
+  for (const task of due) {
+    toast(`${task.title} is due ${task.due === today ? 'today' : 'tomorrow'}.`);
+    a.reminded[task.id] = today;
+  }
+  if (due.length) save();
+}
+function go(next) {
+  if (location.hash === '#' + next) {
+    showRoute();
+  } else if (location.protocol === 'file:') {
+    location.hash = next;
+  } else {
+    history.pushState(null, '', '#' + next);
+    showRoute();
+  }
+}
+function showRoute(focus = true) {
+  if (!model) return;
+  const a = getAccount();
+  const requested = location.hash.slice(1);
+  route = a ? (Object.hasOwn(titles,requested) ? requested : 'focus') : (['login','register','forgot','reset'].includes(requested) ? requested : 'login');
+  if (route === 'reset' && !pendingReset) route = 'forgot';
+  if (route !== requested && location.protocol !== 'file:') history.replaceState(null,'','#'+route);
+  if (dialog.open) dialog.close();
+  render();
+  if (focus) app.querySelector('h1')?.focus();
+}
+addEventListener('hashchange', () => showRoute());
+
+const brand = () => `<div class="brand"><span class="brand-mark">${icon('timer')}</span><span>Interval</span></div>`;
+const btn = (label, action, symbol = '', options = '') => `<button type="button" class="btn" data-action="${action}" ${options}>${symbol ? icon(symbol) : ''}${label}</button>`;
+const primary = (label, action, symbol = '', options = '') => btn(label,action,symbol,options).replace('class="btn"','class="btn primary"');
+const link = (label, action, options = '') => `<button type="button" class="link" data-action="${action}" ${options}>${label}</button>`;
+const iconButton = (label, action, symbol, options = '') => `<button type="button" class="icon-btn" data-action="${action}" aria-label="${label}" title="${label}" ${options}>${icon(symbol)}</button>`;
+const label = (text, inner) => `<label class="field">${text}${inner}</label>`;
+const formError = '<p class="form-error" role="alert"></p>';
+const submit = (text) => `<button type="submit" class="btn primary">${text}</button>`;
+function heading(kicker,title,desc,extra = '') {
+  return `<header class="page-head"><div><div class="eyebrow">${kicker}</div><h1 tabindex="-1">${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${extra}</header>`;
+}
+function render() {
+  const a = getAccount();
+  if (!a) {
+    app.innerHTML = auth();
+    return;
+  }
+  const nav = (id,symbol) => `<button data-go="${id}" ${route === id ? 'aria-current="page"' : ''} title="${titles[id]}">${icon(symbol)}<span>${titles[id]}</span></button>`;
+  const views = {focus, tasks, stats, settings, profile};
+  app.innerHTML = `<div class="shell">
+    <aside class="sidebar">${brand()}<div class="nav-caption">Workspace</div>
+      <nav class="nav" aria-label="Workspace">${nav('focus','timer')}${nav('tasks','list')}${nav('stats','chart')}${nav('settings','settings')}</nav>
+      <div class="side-bottom">
+        <button class="side-link" data-action="logout" title="Log out">${icon('logout')}<span>Log out</span></button>
+        <button class="side-link account-link" data-go="profile" title="Profile"><span class="avatar">${initials(a.name)}</span><span>${escape(a.name)}</span></button>
+      </div>
+    </aside>
+    <div class="main"><header class="topbar"><span>${titles[route]}</span><button type="button" class="avatar" data-go="profile" aria-label="Open profile">${initials(a.name)}</button></header>
+    <main class="content">${views[route](a)}</main></div></div>`;
+  if (route === 'focus') paintClock();
+}
+function auth() {
+  const info = {
+    login:['Welcome back','Log in to your workspace.','Log in'],
+    register:['Create your account','Set up your workspace for tasks and focus sessions.','Create account'],
+    forgot:['Forgot your password?','Enter your email to request a password reset link.','Request reset link'],
+    reset:['Choose a new password','Your new password needs at least 8 characters.','Reset password'],
+  }[route];
+  let fields = '';
+  if (route === 'register') fields += label('Display name','<input name="name" maxlength="60" autocomplete="name" required placeholder="Alex Morgan">');
+  if (route !== 'reset') fields += label('Email address','<input type="email" name="email" autocomplete="email" required placeholder="you@example.com">');
+  if (route !== 'forgot') {
+    const isLogin = route === 'login';
+    fields += label('Password',`<input type="password" name="password" autocomplete="${isLogin ? 'current-password':'new-password'}" required ${isLogin ? '' : 'minlength="8"'} placeholder="${isLogin ? 'Enter your password':'At least 8 characters'}">`);
+  }
+  const switcher = (msg,destination,name) => `<p class="auth-switch">${msg} <button type="button" class="link" data-go="${destination}">${name}</button></p>`;
+  return `<div class="auth"><aside class="auth-art">${brand()}
+      <div class="auth-rings" aria-hidden="true"><div><strong>25:00</strong><span>FOCUS SESSION</span></div></div>
+      <div class="auth-copy"><h2>One task at a time.</h2><p>Plan your work, focus for 25 minutes, then take a break.</p></div>
+    </aside>
+    <main class="auth-main"><div class="auth-content"><div class="eyebrow">Pomodoro workspace</div><h1 tabindex="-1">${info[0]}</h1><p>${info[1]}</p>
+      <form data-form="${route}" novalidate>${fields}${formError}${route === 'login' ? '<button type="button" class="link" data-go="forgot" style="justify-self:end">Forgot password?</button>' : ''}${submit(info[2])}</form>
+      <div id="reset-result"></div>
+      ${route === 'login' ? switcher('New to Interval?','register','Create an account') : switcher('','login','Back to login')}
+      ${route === 'login' ? `<div class="demo-box"><p>Explore with sample tasks and focus history. Use fictional details when testing accounts.</p>${btn('Open demo workspace','demo', 'target')}</div>` : ''}
+    </div></main></div>`;
+}
+function badge(priority) {
+  return `<span class="badge ${priority.toLowerCase() || 'none'}">${priority || 'No priority'}</span>`;
+}
+function focusMusic(a) {
+  const playlist = spotifyPlaylistUrl(a.settings.spotifyPlaylist);
+  return `<section class="card focus-music" aria-labelledby="focus-music-title">
+    <div class="focus-music-header"><div class="icon-tile">${icon('music')}</div><div>
+      <h2 id="focus-music-title">Focus music</h2>
+      <p>${playlist ? 'Spotify opens in a new tab while your timer keeps running.' : 'Save a Spotify playlist to play during focus sessions.'}</p>
+    </div></div>
+    <div class="focus-music-actions">
+      ${playlist ? `<a class="btn open-spotify" href="${playlist}" target="_blank" rel="noopener noreferrer">Open in Spotify</a>` : ''}
+      ${playlist ? link('Change playlist','edit-playlist') : btn('Add Spotify playlist','edit-playlist','plus')}
+    </div>
+  </section>`;
+}
+function focus(a) {
+  const t = a.timer;
+  const assigned = selectedTask(a);
+  const timerTask = t.status === 'running' || t.status === 'paused' ? t.task : assigned?.title;
+  const list = orderedTasks(a);
+  const [sessions,minutes,done] = metrics(a);
+  const action = t.status === 'running' ? ['Pause','pause','pause'] : t.status === 'paused' ? ['Resume','start','play'] : ['Start','start','play'];
+  const active = t.status === 'running' || t.status === 'paused';
+  return `${heading('Workspace','Focus timer','Choose a task or start a focus session on its own.',primary('New task','new-task','plus'))}
+    <div class="focus-grid"><section class="card timer ${t.mode}" aria-label="Pomodoro timer">
+      <div class="timer-label"><strong>${icon('timer')} Pomodoro timer</strong><span id="timer-status">${({ready:'Ready',running:'Running',paused:'Paused',stopped:'Stopped'})[t.status]}</span></div>
+      <div class="mode-tabs" aria-label="Timer mode">${Object.entries(modes).map(([id,mode]) => `<button type="button" data-action="mode" data-id="${id}" aria-pressed="${id === t.mode}">${mode.label}<small>${active && id === t.mode && t.duration ? t.duration / 60 : durationFor(a, id)} min</small></button>`).join('')}</div>
+      <div class="clock"><svg viewBox="0 0 268 268" aria-hidden="true"><circle class="track" cx="134" cy="134" r="109" fill="none" stroke-width="5"/><circle class="progress" id="progress-ring" cx="134" cy="134" r="109" fill="none" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 134 134)"/></svg>
+      <div class="clock-center"><span class="time" id="remaining" role="timer"></span><span class="clock-mode">${modes[t.mode].label}</span></div></div>
+      <div class="timer-buttons">${primary(action[0],action[1],action[2])}${btn('Stop','stop','stop',active ? '' : 'disabled')}${btn('Reset','reset-timer','reset')}</div>
+      <div class="timer-foot"><div class="cycle-dots" aria-hidden="true">${[0,1,2,3].map((_,i) => `<span class="${i < t.cycle || t.cycleComplete ? 'done' : i === t.cycle ? 'current' : ''}"></span>`).join('')}</div><span>${t.cycleComplete ? 'Cycle complete' : `${t.cycle} of 4 focus sessions complete`}</span></div>
+    </section>
+    <div class="focus-side">
+      <section class="card current-task"><div class="icon-tile">${icon('target')}</div><div><div class="eyebrow">${active && t.mode === 'focus' ? 'In this session' : 'Selected task'}</div><h3>${escape((active && t.mode === 'focus' ? timerTask : assigned?.title) || 'No task selected')}</h3></div>${assigned ? iconButton('Clear selected task','clear-task','x') : ''}</section>
+      ${focusMusic(a)}
+      <section class="card panel"><div class="panel-title"><h2>Task queue</h2><span class="number">${list.length} open</span></div>
+        ${list.length ? `<div class="queue">${list.slice(0,4).map(task => `<button type="button" class="queue-row" data-action="select-task" data-id="${task.id}" aria-pressed="${a.selected === task.id}">${icon(a.selected === task.id ? 'check' : 'target')}<div><strong>${escape(task.title)}</strong><small>${escape(dueText(task.due))}</small></div>${badge(task.priority)}</button>`).join('')}</div>` : '<p class="empty">Your queue is clear. Add a task to plan your next session.</p>'}
+        <div class="queue-foot"><button type="button" class="link" data-go="tasks">Manage tasks</button></div>
+      </section>
+      <section class="card summary"><div class="panel-title"><h2>Today at a glance</h2><button class="link" type="button" data-go="stats" style="font-size:.78rem">View stats</button></div><div class="mini-metrics">
+        <div><strong>${sessions}</strong><span>Focus sessions</span></div><div><strong>${formatMinutes(minutes)}</strong><span>Focus time</span></div><div><strong>${done}</strong><span>Tasks done</span></div>
+      </div></section>
+    </div></div>`;
+}
+function taskTable(list, a, completed) {
+  if (!list.length) return `<p class="empty">${completed ? 'Completed tasks will appear here.' : 'No open tasks. Add one to your queue.'}</p>`;
+  return `<div class="table-scroll"><table><thead><tr><th scope="col">Task</th><th scope="col">Priority</th><th scope="col">Due date</th><th scope="col" style="text-align:right">Actions</th></tr></thead><tbody>
+    ${list.map(t => `<tr><td><strong>${escape(t.title)}</strong>${t.description ? `<small>${escape(t.description)}</small>` : ''}</td><td>${badge(t.priority)}</td><td>${escape(dueText(t.due))}</td>
+    <td><div class="cell-actions">${completed ? link('Reopen','toggle-task',`data-id="${t.id}"`) : a.selected === t.id ? link('Selected','clear-task', 'title="Clear selected task"') : link('Select for focus','select-task',`data-id="${t.id}"`)}
+    ${completed ? '' : iconButton('Mark complete','toggle-task','check',`data-id="${t.id}"`)}
+    ${iconButton('Edit task','edit-task','edit',`data-id="${t.id}"`)}${iconButton('Delete task','delete-task','trash',`data-id="${t.id}"`)}</div></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function tasks(a) {
+  const open = orderedTasks(a);
+  const done = a.tasks.filter(t => t.completedAt).sort((x,y) => y.completedAt - x.completedAt);
+  return `${heading('Workspace','Tasks','Organize your work and choose what to focus on next.',primary('New task','new-task','plus'))}
+    <section class="card table-card"><div class="table-top"><h2>Open tasks (${open.length})</h2><label>Sort by <select id="sort-order"><option value="due" ${sortBy === 'due' ? 'selected' : ''}>Due date</option><option value="priority" ${sortBy === 'priority' ? 'selected' : ''}>Priority</option></select></label></div>${taskTable(open,a,false)}</section>
+    <section class="card table-card"><div class="table-top"><h2>Completed tasks (${done.length})</h2></div>${taskTable(done,a,true)}</section>`;
+}
+function stats(a) {
+  const [n,m,d] = metrics(a);
+  const days = Array.from({length:7},(_,i) => offsetDate(i-6));
+  const counts = days.map(day => a.sessions.filter(s => dateKey(new Date(s.at)) === dateKey(day)).reduce((sum,s) => sum+s.minutes,0));
+  const max = Math.max(...counts,25);
+  function metric(symbol,value,text) {
+    return `<div class="card metric"><div class="icon-tile">${icon(symbol)}</div><strong>${value}</strong><span>${text}</span></div>`;
+  }
+  const hasHistory = a.sessions.length || a.tasks.some(t => t.completedAt);
+  const historyRows = [...a.sessions].sort((x,y) => y.at - x.at).slice(0,8).map(s => {
+    const d = new Date(s.at);
+    return `<tr><td>${escape(dateFormat.format(d))} · ${escape(clockFormat.format(d))}</td><td>${formatMinutes(s.minutes)}</td><td>${escape(s.task || 'No task')}</td></tr>`;
+  }).join('');
+  return `${heading('Workspace','Productivity dashboard','See how much time you spent focusing and what you finished.')}
+    ${hasHistory ? `<section class="metrics" aria-label="Today’s productivity">${metric('timer',n,'Focus sessions today')}${metric('chart',formatMinutes(m),'Focus time today')}${metric('check',d,'Tasks completed today')}</section>` : ''}
+    <section class="card dashboard-chart"><div class="panel-title"><h2>Weekly focus time</h2><span class="number">${dateFormat.format(days[0])} – ${dateFormat.format(days[6])}</span></div>
+      ${counts.some(Boolean) ? `<div class="chart" role="list" aria-label="Focus minutes across the last seven days">${days.map((day,i) => `<div class="bar-group" role="listitem" aria-label="${fullDate.format(day)}, ${counts[i]} minutes"><div class="bar-value">${counts[i]}m<i style="height:${Math.round(counts[i]/max*111)}px"></i></div><div class="bar-label">${dayFormat.format(day)}</div></div>`).join('')}</div>` : '<p class="empty">Complete a focus session to see your focus time for the last seven days.</p>'}
+    </section>
+    <section class="card table-card"><div class="table-top"><h2>Recent focus sessions</h2></div>
+      ${historyRows ? `<div class="table-scroll"><table><thead><tr><th scope="col">Completed</th><th scope="col">Duration</th><th scope="col">Task</th></tr></thead><tbody>${historyRows}</tbody></table></div>` : '<p class="empty">Your first completed focus session will appear here.</p>'}
+    </section>`;
+}
+function settings(a) {
+  const preference = (id,title,message) => `<label class="setting-row"><span><strong>${title}</strong><small>${message}</small></span><input type="checkbox" data-pref="${id}" ${a.settings[id] ? 'checked' : ''}></label>`;
+  return `${heading('Workspace','Settings','Set your focus rhythm and choose which alerts to receive.')}
+    <div class="settings-grid">
+      <section class="card settings-card"><div class="icon-tile settings-icon">${icon('timer')}</div><h2>Timer durations</h2>
+      <p>Set each mode to 1–120 minutes. An active or paused countdown keeps its original duration.</p>
+      <form data-form="durations" novalidate>
+        <div class="duration-fields">${Object.entries(modes).map(([id,mode]) => label(mode.label,`<input type="number" name="${id}" min="1" max="120" step="1" required value="${durationFor(a,id)}"><small>minutes</small>`)).join('')}</div>
+        ${formError}<div class="settings-actions">${submit('Save durations')}${btn('Restore defaults','restore-durations')}</div>
+        <p class="settings-hint">After four completed focus sessions, Interval switches to a long break.</p>
+      </form></section>
+      <section class="card settings-card"><div class="icon-tile settings-icon">${icon('bell')}</div><h2>Notifications</h2><p>A visible message appears whenever a focus session or break ends.</p>
+      ${preference('sound','Completion sound','Play a chime when a focus session or break ends.')}${preference('reminders','Deadline reminders','Show a reminder for open tasks due today or tomorrow.')}</section>
+    </div>`;
+}
+function updateDurations(a, durations) {
+  a.settings.durations = durations;
+  const t = a.timer;
+  if (t.status === 'ready' || t.status === 'stopped') {
+    a.timer = newTimer(t.mode,t.cycle,a,t.cycleComplete);
+  }
+}
+function profile(a) {
+  return `${heading('Account','Profile','Update your display name or log out.')}
+    <div class="settings-grid"><section class="card settings-card"><div class="avatar profile-avatar">${initials(a.name)}</div><h2>Personal details</h2><p>Your display name appears in your workspace.</p>
+     <form data-form="profile" novalidate>${label('Display name',`<input name="name" maxlength="60" required value="${escape(a.name)}">`)}${label('Email address',`<input type="email" readonly value="${escape(a.email)}">`)}${formError}<div>${submit('Save changes')}</div></form>
+    </section><section class="card settings-card"><h2>Account session</h2><p>You stay signed in on this browser until you log out.</p>${btn('Log out','logout','logout')}</section></div>`;
+}
+function openDialog(title, body) {
+  dialog.innerHTML = `<div class="dialog-header"><h2 id="dialog-title">${title}</h2>${iconButton('Close dialog','close-dialog','x')}</div>${body}`;
+  if (!dialog.open) dialog.showModal();
+}
+function playlistEditor(a) {
+  const playlist = spotifyPlaylistUrl(a.settings.spotifyPlaylist);
+  openDialog(playlist ? 'Change Spotify playlist' : 'Add Spotify playlist', `<form data-form="spotify-playlist" novalidate>
+    ${label('Spotify playlist link', `<input name="playlist" type="url" maxlength="2048" required placeholder="https://open.spotify.com/playlist/…" value="${escape(playlist)}"><small>In Spotify, open a playlist and choose Share → Copy link to playlist.</small>`)}
+    ${formError}
+    <div class="dialog-actions">
+      ${btn('Cancel','close-dialog')}${submit('Save playlist')}
+      ${playlist ? '<button type="submit" class="link" value="remove">Remove playlist</button>' : ''}
+    </div></form>`);
+  dialog.querySelector('[name="playlist"]').focus();
+}
+function taskEditor(t) {
+  const options = Object.keys(priorities).reverse().map(p => `<option value="${p}" ${(t?.priority ?? '') === p ? 'selected' : ''}>${p || 'No priority'}</option>`).join('');
+  openDialog(t ? 'Edit task' : 'New task',`<form data-form="task" data-id="${t?.id || ''}" novalidate>
+    ${label('Title',`<input name="title" required maxlength="100" placeholder="What are you working on?" value="${escape(t?.title)}">`)}
+    ${label('Description (optional)',`<textarea name="description" placeholder="Add a few details">${escape(t?.description)}</textarea>`)}
+    <div class="field-grid">${label('Priority',`<select name="priority">${options}</select>`)}${label('Due date','<input type="date" name="due" value="'+escape(t?.due)+'">')}</div>
+    ${formError}<div class="dialog-actions">${btn('Cancel','close-dialog')}${submit(t ? 'Save changes' : 'Create task')}</div></form>`);
+  dialog.querySelector('[name="title"]').focus();
+}
+function confirmTask(t) {
+  openDialog('Delete task?',`<p>Delete <strong>${escape(t.title)}</strong> from your task list?</p><div class="dialog-actions">${btn('Cancel','close-dialog')}<button class="btn danger" type="button" data-action="confirm-delete" data-id="${t.id}">Delete task</button></div>`);
+  dialog.querySelector('[data-action="close-dialog"].btn').focus();
+}
+function secondsLeft(t) {
+  return IntervalCore.secondsLeft(t, Date.now());
+}
+function paintClock() {
+  const display = document.querySelector('#remaining');
+  if (!display) return;
+  const t = getAccount().timer;
+  const remaining = secondsLeft(t);
+  display.textContent = [Math.floor(remaining/60), remaining%60].map(n => String(n).padStart(2,'0')).join(':');
+  document.querySelector('#progress-ring').style.strokeDashoffset = 100 * (1 - remaining/(t.duration ?? modes[t.mode].minutes * 60));
+}
+function prepareAudio() {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch {}
+}
+function chime() {
+  if (!audio || audio.state !== 'running') return;
+  const now = audio.currentTime;
+  [659,880].forEach((frequency,i) => {
+    const osc = audio.createOscillator();
+    const amp = audio.createGain();
+    const start = now + i * .15;
+    osc.frequency.value = frequency;
+    amp.gain.setValueAtTime(.0001,start);
+    amp.gain.exponentialRampToValueAtTime(.11,start+.025);
+    amp.gain.exponentialRampToValueAtTime(.0001,start+.27);
+    osc.connect(amp);
+    amp.connect(audio.destination);
+    osc.start(start);
+    osc.stop(start+.28);
+  });
+}
+function tick() {
+  const a = getAccount();
+  if (!a || a.timer.status !== 'running') return;
+  const t = a.timer;
+  const result = finishTimer(t, Date.now(), a.settings.durations);
+  if (!result) {
+    paintClock();
+    return;
+  }
+  if (result.session) a.sessions.push(result.session);
+  a.timer = result.timer;
+  if (a.settings.sound) chime();
+  toast(`${modes[t.mode].label} complete. ${modes[a.timer.mode].label} is ready to start.`,true);
+  save();
+  if (['focus','stats'].includes(route)) render();
+}
+function timerAction(a,action,id) {
+  tick();
+  const t = a.timer;
+  if (action === 'mode') {
+    if (t.mode === id) return;
+    if (t.status === 'running' || t.status === 'paused') {
+      openDialog('Switch timer mode?',`<p>Your current countdown will end. A partially completed focus session won’t be recorded.</p><div class="dialog-actions">${btn('Cancel','close-dialog')}${primary('Switch mode','confirm-mode','',`data-id="${id}"`)}</div>`);
+      return;
+    }
+    a.timer = newTimer(id,t.cycle,a);
+  }
+  if (action === 'confirm-mode') {
+    dialog.close();
+    a.timer = newTimer(id,t.cycle,a);
+  }
+  if (action === 'start') {
+    if (a.settings.sound) prepareAudio();
+    if (t.status === 'stopped') {
+      t.duration = durationFor(a,t.mode) * 60;
+      t.remaining = t.duration;
+    }
+    if (t.status !== 'paused') t.task = t.mode === 'focus' ? selectedTask(a)?.title ?? null : null;
+    t.endsAt = Date.now() + t.remaining * 1000;
+    t.status = 'running';
+  }
+  if (action === 'pause' || action === 'stop') {
+    t.remaining = secondsLeft(t);
+    t.endsAt = 0;
+    t.status = action === 'pause' ? 'paused' : 'stopped';
+  }
+  if (action === 'reset-timer') a.timer = newTimer(t.mode,t.cycle,a,t.cycleComplete);
+  save();
+  render();
+  app.querySelector('.timer-buttons .primary')?.focus();
+}
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000}, key, 256);
+  return Array.from(new Uint8Array(bits)).map(n => n.toString(16).padStart(2,'0')).join('');
+}
+function signIn(email, showReminders = true) {
+  const previous = model.active;
+  model.active = email;
+  try {
+    persistWorkspace();
+  } catch {
+    model.active = previous;
+    throw new Error('Workspace could not be saved');
+  }
+  go('focus');
+  if (showReminders) reminders(getAccount());
+}
+function editState(a,message) {
+  const saved = save();
+  render();
+  if (message && saved) toast(message);
+}
+function handleClick(event) {
+  const control = event.target.closest('button');
+  if (!control) return;
+  if (control.dataset.go) {
+    go(control.dataset.go);
+    return;
+  }
+  const {action,id} = control.dataset;
+  if (action === 'demo') {
+    model.demo ??= sampleAccount();
+    try {
+      signIn(demo);
+    } catch {
+      toast('Could not open the demo. Check browser storage and try again.');
+    }
+    return;
+  }
+  if (action === 'close-dialog') {
+    dialog.close();
+    return;
+  }
+  const a = getAccount();
+  if (!a || !action) return;
+  if (action === 'edit-playlist') {
+    playlistEditor(a);
+    return;
+  }
+  if (action === 'restore-durations') {
+    const form = control.closest('form');
+    for (const [id, minutes] of Object.entries(defaultDurations)) {
+      form.elements[id].value = minutes;
+    }
+    form.querySelector('.form-error').textContent = '';
+    return;
+  }
+  const task = a.tasks.find(t => t.id === id);
+  if (action === 'logout') {
+    model.active = '';
+    pendingReset = '';
+    notices.replaceChildren();
+    saveNotice = null;
+    save();
+    go('login');
+    return;
+  }
+  if (action === 'new-task' || action === 'edit-task') taskEditor(task);
+  if (action === 'delete-task' && task) confirmTask(task);
+  if (action === 'confirm-delete' && task) {
+    a.tasks = a.tasks.filter(t => t.id !== id);
+    if (a.selected === id) a.selected = null;
+    dialog.close();
+    editState(a,'Task deleted.');
+  }
+  if (action === 'toggle-task' && task) {
+    task.completedAt = task.completedAt ? null : Date.now();
+    if (task.completedAt && a.selected === id) a.selected = null;
+    editState(a,task.completedAt ? 'Task completed.' : 'Task reopened.');
+  }
+  if (action === 'select-task' && task && !task.completedAt) {
+    a.selected = id;
+    editState(a);
+  }
+  if (action === 'clear-task') {
+    a.selected = null;
+    editState(a);
+  }
+  if (['mode','confirm-mode','start','pause','stop','reset-timer'].includes(action)) timerAction(a,action,id);
+}
+async function handleForm(event) {
+  const form = event.target;
+  const type = form.dataset.form;
+  if (!type) return;
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form));
+  const error = (text) => { form.querySelector('.form-error').textContent = text; };
+  const name = values.name?.trim();
+  const email = values.email?.trim().toLowerCase();
+  const a = getAccount();
+  if (type === 'spotify-playlist' && a) {
+    const remove = event.submitter?.value === 'remove';
+    const playlist = spotifyPlaylistUrl(values.playlist);
+    if (!remove && !playlist) return error('Paste a Spotify playlist link from open.spotify.com.');
+
+    const previous = a.settings;
+    a.settings = { ...previous };
+    if (remove) delete a.settings.spotifyPlaylist;
+    else a.settings.spotifyPlaylist = playlist;
+    try {
+      persistWorkspace();
+    } catch {
+      a.settings = previous;
+      return error('Could not save this change. Check browser storage and try again.');
+    }
+    dialog.close();
+    render();
+    app.querySelector('.focus-music [data-action="edit-playlist"]')?.focus();
+    toast(remove ? 'Spotify playlist removed.' : 'Spotify playlist saved.');
+    return;
+  }
+  if (type === 'durations' && a) {
+    const durations = readDurations(values);
+    if (!durations) return error('Enter a whole number from 1 to 120 for each duration.');
+    const previousSettings = { ...a.settings };
+    const previousTimer = a.timer;
+    updateDurations(a, durations);
+    try {
+      persistWorkspace();
+    } catch {
+      a.settings = previousSettings;
+      a.timer = previousTimer;
+      return error('Could not save durations. Check browser storage and select Save durations again.');
+    }
+    error('');
+    toast('Timer durations saved.');
+    return;
+  }
+  if (type === 'task') {
+    if (!a) return;
+    const title = values.title.trim();
+    if (!validTaskTitle(title)) return error('Enter a task title of 1 to 100 characters.');
+    if (!form.elements.due.validity.valid) return error('Enter a valid due date.');
+    const old = a.tasks.find(t => t.id === form.dataset.id);
+    const fields = {title,description:values.description.trim(),priority:values.priority,due:values.due};
+    const previous = a.tasks;
+    a.tasks = old
+      ? previous.map(task => task.id === old.id ? { ...task, ...fields } : task)
+      : [...previous, { id:crypto.randomUUID(), ...fields, completedAt:null }];
+    try {
+      persistWorkspace();
+    } catch {
+      a.tasks = previous;
+      return error('Could not save the task. Check browser storage, then submit again. Your draft is still here.');
+    }
+    dialog.close();
+    render();
+    toast(old ? 'Task updated.' : 'Task created.');
+    return;
+  }
+  if (type === 'profile') {
+    if (!a) return;
+    if (!name) return error('Enter a display name.');
+    a.name = name;
+    return editState(a,'Profile saved.');
+  }
+  if (type === 'login') {
+    const record = model.accounts[email];
+    if (!record?.salt || !values.password) return error('Email or password is incorrect.');
+    try {
+      if (record.password !== await hashPassword(values.password,record.salt)) return error('Email or password is incorrect.');
+      if (form.isConnected) signIn(email);
+    } catch { error('This browser could not sign you in.'); }
+    return;
+  }
+  if (type === 'register' || type === 'forgot') {
+    if (!email || !form.elements.email.validity.valid) return error('Enter a valid email address.');
+  }
+  if (type === 'forgot') {
+    pendingReset = email;
+    error('');
+    document.querySelector('#reset-result').innerHTML = '<div class="demo-box"><p>If an account exists, it would receive a reset email. Use the simulated email link to preview that step.</p><a class="link" href="#reset">Open demo reset link</a></div>';
+    return;
+  }
+  if (!values.password || values.password.length < 8) return error('Use at least 8 characters for your password.');
+  if (type === 'register' && !name) return error('Enter a display name.');
+  if (type === 'register' && (model.accounts[email] || email === demo)) return error('This email is already registered.');
+  const submitter = event.submitter;
+  if (submitter) submitter.disabled = true;
+  try {
+    const salt = crypto.randomUUID();
+    const password = await hashPassword(values.password,salt);
+    if (!form.isConnected) return;
+    if (type === 'register') {
+      if (model.accounts[email]) return error('This email is already registered.');
+      model.accounts[email] = {...account(name,email),salt,password};
+      try {
+        signIn(email);
+      } catch (err) {
+        delete model.accounts[email];
+        throw err;
+      }
+    } else if (type === 'reset') {
+      const record = model.accounts[pendingReset];
+      if (record) {
+        model.accounts[pendingReset] = { ...record, salt, password };
+        try {
+          persistWorkspace();
+        } catch (err) {
+          model.accounts[pendingReset] = record;
+          throw err;
+        }
+      }
+      pendingReset = '';
+      go('login');
+      toast('If the demo account exists, its password has been updated.');
+    }
+  } catch {
+    error('Could not save the account change. Check browser storage and submit again.');
+  } finally {
+    if (submitter) submitter.disabled = false;
+  }
+}
+document.addEventListener('click', handleClick);
+document.addEventListener('submit', handleForm);
+document.addEventListener('change', event => {
+  const control = event.target;
+  const a = getAccount();
+  if (!a) return;
+  if (control.id === 'sort-order') {
+    sortBy = control.value;
+    render();
+    document.querySelector('#sort-order')?.focus();
+  }
+  if (control.dataset.pref) {
+    a.settings[control.dataset.pref] = control.checked;
+    if (control.dataset.pref === 'sound' && control.checked) prepareAudio();
+    if (save()) toast('Notification preferences saved.');
+    if (control.dataset.pref === 'reminders' && control.checked) reminders(a);
+  }
+});
+loadWorkspace();
+setInterval(tick,250);
+setInterval(() => reminders(getAccount()),3600000);
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "interval-pomodoro-prototype",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node --check core.js && node --check storage.js && node --check app.js && node --check build.cjs",
+    "build": "node build.cjs",
+    "test": "npm run check && npm run build && node --test tests/*.test.cjs"
+  }
+}
