@@ -23,6 +23,12 @@ npm run build
 
 The build writes the normal website and the one-file version to `dist/`. To run the normal website with Python 3 on Windows, use `py -m http.server 8000 --directory dist`, then open http://localhost:8000. On macOS or Linux use `python3 -m http.server 8000 --directory dist`.
 
+## Install on Windows
+
+Open the [live Interval app](https://jacobpingleton.github.io/Pomodoro-Interval-Timer/) in Edge and choose the install option in the address bar or under **Apps**. Open the app online at least once to cache the interface. The timer, tasks, and locally stored account still work offline. Opening Spotify and playing music require an internet connection.
+
+To prepare a Microsoft Store package, reserve a PWA name in Partner Center, enter the live URL into [PWABuilder](https://www.pwabuilder.com/), and use the product identity fields from Partner Center when packaging for Windows. Test the package before submitting it for certification.
+
 ## Code map
 
 | File | Responsibility |
