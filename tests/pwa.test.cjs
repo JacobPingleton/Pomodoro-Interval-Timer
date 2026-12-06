@@ -13,7 +13,14 @@ test('built app launches under the GitHub Pages subpath with real install icons'
   assert.equal(new URL(manifest.start_url, scope).href, scope);
   assert.equal(new URL(manifest.scope, scope).href, scope);
   assert.equal(manifest.display, 'standalone');
-  for (const { src, sizes } of manifest.icons) {
+  const [packagingIcon, ...localIcons] = manifest.icons;
+  const iconUrl = new URL(packagingIcon.src);
+  assert.equal(iconUrl.origin, 'https://raw.githubusercontent.com');
+  assert.equal(packagingIcon.sizes, '512x512');
+  const localIcon = localIcons.find(icon => icon.sizes === packagingIcon.sizes);
+  assert.ok(localIcon, 'Keep a local icon for browser installation');
+  assert.ok(iconUrl.pathname.endsWith('/' + localIcon.src));
+  for (const { src, sizes } of localIcons) {
     const png = fs.readFileSync(path.join(dist, src));
     assert.equal(png.subarray(12, 16).toString(), 'IHDR');
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes);
