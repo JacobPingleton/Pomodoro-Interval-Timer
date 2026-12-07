@@ -1,6 +1,6 @@
 # Interval
 
-Interval is an interactive Pomodoro prototype for planning tasks, focusing in timed sessions, and reviewing progress.
+Interval is an interactive Pomodoro prototype for planning tasks, focusing in timed sessions, and reviweing progress.
 
 ## Open the prototype
 
