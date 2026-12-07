@@ -21,7 +21,7 @@ npm test
 npm run build
 ```
 
-The build writes the normal website and the one-file version to `dist/`. To run the normal website with Python 3 on Windows, use `py -m http.server 8000 --directory dist`, then open http://localhost:8000. On macOS or Linux use `python3 -m http.server 8000 --directory dist`.
+The build writes the normal website and the one-file version to `dist/`. To run the normal website with Python 3 on Windows, you use `py -m http.server 8000 --directory dist`, then open http://localhost:8000. On macOS or Linux use `python3 -m http.server 8000 --directory dist`.
 
 ## Install on Windows
 
